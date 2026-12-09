@@ -1,0 +1,14 @@
+{
+  "name": "javifdezalc-profile",
+  "private": true,
+  "type": "module",
+  "description": "Source of the GitHub profile README: SVG assets are generated, not hand-edited.",
+  "scripts": {
+    "build:assets": "node scripts/build.js"
+  },
+  "devDependencies": {
+    "opentype.js": "^2.0.0",
+    "sharp": "^0.35.6",
+    "wawoff2": "^2.0.1"
+  }
+}
