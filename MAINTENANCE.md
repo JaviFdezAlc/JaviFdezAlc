@@ -9,7 +9,7 @@ pnpm install          # first time only
 pnpm build:assets     # profile assets, README.md and the showcases
 ```
 
-`node scripts/build.js` with no flags rebuilds everything; `node scripts/build.js --showcases` rebuilds only the showcases.
+`node scripts/build.js` rebuilds everything. Passing any flag other than `--showcases` skips the showcases and only rebuilds the profile.
 
 The profile is written to this repository. Each showcase is written to a **sibling folder**, `../<id>-showcase` (for example `~/dev/roomie-showcase`), which is its own git repository: commit and push there separately.
 
