@@ -90,7 +90,7 @@ export function sequence(t, { width = 1000, participants, rows }) {
 
   // Lifelines first, so boxes and messages sit over them.
   xs.forEach((x) => {
-    out.push(`<path d="M${r(x)} ${top + boxH}V${height - 8}" stroke="${t.soft_line}" stroke-width="1.5" stroke-dasharray="3 5"/>`);
+    out.push(`<path d="M${r(x)} ${top + boxH}V${height - 8}" stroke="${t.muted}" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="5 5"/>`);
   });
   participants.forEach((p, i) => {
     out.push(node(t, { x: xs[i] - 90, y: top, w: 180, h: boxH, title: p.title, sub: p.sub, primary: p.primary }));
@@ -106,6 +106,8 @@ export function sequence(t, { width = 1000, participants, rows }) {
       out.push(textPath(fonts.mono, row.note, { x: a + 26, y: y + 4, size: 11, fill: t.soft }));
       return;
     }
+    // A dot where the message meets each lifeline, so it reads as attached to it.
+    for (const x of [xs[row.from]]) out.push(`<circle cx="${r(x)}" cy="${r(y)}" r="3.2" fill="${t.ink}"/>`);
     out.push(arrow(t, { from: [xs[row.from], y], to: [xs[row.to], y], dashed: row.dashed, text: row.text, color: row.dashed ? t.muted : t.ink }));
   });
   return { width, height, body: out.join('') };
