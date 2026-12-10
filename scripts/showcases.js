@@ -38,6 +38,32 @@ async function hero(t, { project, tagline }) {
   return svg(W, H, parts.join('\n'), `${project.title} — ${tagline}`);
 }
 
+/** The 1280x640 social preview (Settings > Social preview): the hero, scaled up and full-bleed. */
+async function social(t, { project, tagline }) {
+  const W = 1280;
+  const H = 640;
+  const cut = 48;
+  const artX = 700;
+  // librsvg (behind sharp) cannot decode an embedded WebP, so this one image travels as JPEG.
+  const jpeg = await sharp(join(root, 'src-assets/projects', project.slug, 'cover.webp')).resize({ width: 1400, withoutEnlargement: true }).flatten({ background: t.page }).jpeg({ quality: 88 }).toBuffer();
+  const cover = `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+  const title = project.title.toUpperCase();
+  const size = Math.min(150, 560 / measure(fonts.display, title, 1, 0.015));
+  const x = 80;
+  const lines = wrap(fonts.mono, tagline, 20, 540);
+  const parts = [
+    `<defs><clipPath id="soc-art"><path d="${chamferLeft(artX, 0, W - artX, H, cut)}"/></clipPath></defs>`,
+    `<rect width="${W}" height="${H}" fill="${t.page}"/>`,
+    `<g clip-path="url(#soc-art)"><image xlink:href="${cover}" x="${artX}" y="0" width="${W - artX}" height="${H}" preserveAspectRatio="xMidYMin slice"/></g>`,
+    label(t, project.category, { x, y: 150 }),
+    textPath(fonts.display, title, { x, y: 150 + 36 + size * 0.82, size, fill: t.ink, tracking: 0.015 }),
+    ...lines.map((line, i) => textPath(fonts.mono, line, { x, y: 150 + 36 + size * 0.82 + 56 + i * 30, size: 20, fill: t.soft })),
+    `<path d="M${x} ${H - 70}H${x + 120}" stroke="${t.accents?.[0] ?? t.link}" stroke-width="4"/>`,
+    textPath(fonts.mono, 'SHOWCASE · CODE IS PRIVATE', { x, y: H - 40, size: 14, fill: t.muted, tracking: 0.12 }),
+  ];
+  return svg(W, H, parts.join('\n'), `${project.title} showcase`);
+}
+
 const picture = (name, alt, attrs = '') =>
   `<picture><source media="(prefers-color-scheme: dark)" srcset="docs/${name}-dark.svg"><img src="docs/${name}-light.svg" alt="${alt}"${attrs}></picture>`;
 
@@ -56,6 +82,8 @@ export async function writeShowcase({ id, project, tagline, screens = [], diagra
       writeFileSync(join(dir, 'docs', `${d.name}-${t.name}.svg`), svg(width, height, body, d.alt));
     }
   }
+
+  await sharp(Buffer.from(await social(themes.dark, { project, tagline }))).png().toFile(join(dir, 'docs', 'social-preview.png'));
 
   for (const s of screens) {
     const file = join(root, 'src-assets/projects', project.slug, `${s.file}.webp`);
