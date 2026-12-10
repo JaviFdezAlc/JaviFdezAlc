@@ -184,7 +184,11 @@ function button(t, { label: text, variant }) {
   // The external-link arrow, drawn as strokes.
   const ax = 32 + textW + 12;
   parts.push(`<path d="M${ax} ${27}L${ax + 9} ${18}M${ax + 2} ${18}H${ax + 9}V${25}" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="square"/>`);
-  return svg(W, H, parts.join('\n'), text);
+  // Transparent margin: the row of buttons is separate images with nothing but a
+  // space between them, so without it the hexagon points touch.
+  const gap = 14;
+  const pad = 8;
+  return svg(W + gap, H + pad * 2, `<g transform="translate(0 ${pad})">${parts.join('\n')}</g>`, text);
 }
 
 for (const t of Object.values(themes)) {
